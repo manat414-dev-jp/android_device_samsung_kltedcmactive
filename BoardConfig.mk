@@ -1,6 +1,6 @@
 #
 # Copyright (C) 2014-2016 The CyanogenMod Project
-# Copyright (C) 2017-2018 The LineageOS Project
+# Copyright (C) 2017-2026 The LineageOS Project
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -15,43 +15,50 @@
 # limitations under the License.
 #
 
-# inherit from common klte
-include device/samsung/klte-common/BoardConfigCommon.mk
+# inherit from common
+include device/samsung/msm8974-common/BoardConfig.mk
 
-TARGET_OTA_ASSERT_DEVICE := SC-02G,kltedcmactive,klteactive,klte
+DEVICE_PATH := device/samsung/kltedcmactive
+
+# Audio (SC-02G has Audience ES705 DSP)
+BOARD_USES_ES705 := true
+
+# Bluetooth
+BOARD_BLUETOOTH_BDROID_BUILDCFG_INCLUDE_DIR := $(DEVICE_PATH)/bluetooth
+BOARD_CUSTOM_BT_CONFIG := $(DEVICE_PATH)/bluetooth/vnd_kltedcmactive.txt
+BOARD_HAVE_SAMSUNG_BLUETOOTH := true
+
+# Build Fingerprint (SC-02G Stock 6.0.1 Marshmallow)
+BUILD_FINGERPRINT := samsung/kltedcmactive/kltedcmactive:6.0.1/MMB29M/SC02GOMU2CQK4:user/release-keys
 
 # Kernel
 TARGET_KERNEL_CONFIG := lineage_kltedcmactive_defconfig
+BOARD_MKBOOTIMG_ARGS += --second_offset 0x00f00000
+
+# Kernel Command Line
 BOARD_KERNEL_CMDLINE := console=null androidboot.hardware=qcom androidboot.bootdevice=msm_sdcc.1 androidboot.selinux=permissive user_debug=23 msm_rtb.filter=0x37 ehci-hcd.park=3
 
 # Init
-TARGET_INIT_VENDOR_LIB := libinit_msm8974
-TARGET_LIBINIT_MSM8974_DEFINES_FILE := device/samsung/kltedcmactive/init/init_klte.cpp
+TARGET_INIT_VENDOR_LIB := //$(DEVICE_PATH):libinit_kltedcmactive
+TARGET_RECOVERY_DEVICE_MODULES := libinit_kltedcmactive
 
-# Dexpreopt
-WITH_DEXPREOPT_BOOT_IMG_AND_SYSTEM_SERVER_ONLY := true
-USE_DEX2OAT_DEBUG := false
-
-# NFC - NTT Docomo Sony CXD224x (uses klte-common generic NFC board config)
-# include $(COMMON_PATH)/nfc/board.mk
-
-# Radio/RIL
-include $(COMMON_PATH)/radio/single/board.mk
-
-# NTT Docomo SC-02G 16GB PIT (KACTIVE_JPN_DCM.pit) Partition Sizes
-BOARD_BOOTIMAGE_PARTITION_SIZE := 13631488
-BOARD_CACHEIMAGE_PARTITION_SIZE := 524288000
-BOARD_RECOVERYIMAGE_PARTITION_SIZE := 15728640
-BOARD_SYSTEMIMAGE_PARTITION_SIZE := 2548039680
-BOARD_USERDATAIMAGE_PARTITION_SIZE := 12442369024 # 12442385408 - 16384
-
-# Legacy BLOB Support & Shims for Marshmallow 6.0 Blobs on Oreo 8.1
-TARGET_NEEDS_PLATFORM_TEXT_RELOCATIONS := true
+# Legacy BLOB Support (SC-02G SecRIL)
 TARGET_LD_SHIM_LIBS += \
-    /system/vendor/lib/libsec-ril.so|libshim_cutils_atomic.so \
-    /system/vendor/lib/libsec-ril.so|libshim_ril.so \
-    /system/vendor/lib/hw/camera.vendor.msm8974.so|libshim_camera.so
+    /vendor/lib/libsec-ril.so|libshim_secril.so
 
-# inherit from the proprietary version
+# Manifests
+DEVICE_MANIFEST_FILE += $(DEVICE_PATH)/manifest.xml
+
+# OTA Assert
+TARGET_OTA_ASSERT_DEVICE := kltedcmactive,SC-02G,sc02g,klteactive,kltedcm,klte
+
+# Partition Sizes (Extracted from KACTIVE_JPN_DCM.pit)
+BOARD_BOOTIMAGE_PARTITION_SIZE := 13631488
+BOARD_RECOVERYIMAGE_PARTITION_SIZE := 23068672
+BOARD_SYSTEMIMAGE_PARTITION_SIZE := 2726297600
+BOARD_CACHEIMAGE_PARTITION_SIZE := 209715200
+BOARD_USERDATAIMAGE_PARTITION_SIZE := 12507380736
+
+# Inherit from proprietary vendor setups
 -include vendor/samsung/kltedcmactive/BoardConfigVendor.mk
--include vendor/samsung/klte-common/BoardConfigVendor.mk
+-include vendor/samsung/msm8974-common/BoardConfigVendor.mk

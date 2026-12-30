@@ -1,0 +1,92 @@
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment.java b/packages/SystemUI/src/com/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment.java
+index 713f72a2..6216302f 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment.java
+@@ -285,6 +285,9 @@ public class CollapsedStatusBarFragment extends Fragment implements CommandQueue
+ 
+     @Override
+     public void onTuningChanged(String key, String newValue) {
++        if (getContext() == null) {
++            return;
++        }
+         boolean wasClockBlacklisted = mIsClockBlacklisted;
+         mIsClockBlacklisted = StatusBarIconController.getIconHideList(
+                 getContext(), newValue).contains("clock");
+diff --git a/services/core/java/com/android/server/pm/PackageManagerService.java b/services/core/java/com/android/server/pm/PackageManagerService.java
+index a89b8bc0..6295548c 100644
+--- a/services/core/java/com/android/server/pm/PackageManagerService.java
++++ b/services/core/java/com/android/server/pm/PackageManagerService.java
+@@ -3402,21 +3402,24 @@ public class PackageManagerService extends IPackageManager.Stub
+                 packageInfo.packageName = packageInfo.applicationInfo.packageName =
+                         resolveExternalPackageNameLPr(p);
+ 
+-                generateFakeSignature(p).ifPresent(fakeSignature -> {
+-                    packageInfo.signatures = new Signature[]{fakeSignature};
+-                    try {
+-                        packageInfo.signingInfo = new SigningInfo(
+-                                new SigningDetails(
+-                                        packageInfo.signatures,
+-                                        SigningDetails.SignatureSchemeVersion.SIGNING_BLOCK_V3,
+-                                        PackageParser.toSigningKeys(packageInfo.signatures),
+-                                        null
+-                                )
+-                        );
+-                    } catch (CertificateException e) {
+-                        Slog.e(TAG, "Caught an exception when creating signing keys: ", e);
+-                    }
+-                });
++                if ((flags & (PackageManager.GET_SIGNATURES
++                        | PackageManager.GET_SIGNING_CERTIFICATES)) != 0) {
++                    generateFakeSignature(p).ifPresent(fakeSignature -> {
++                        packageInfo.signatures = new Signature[]{fakeSignature};
++                        try {
++                            packageInfo.signingInfo = new SigningInfo(
++                                    new SigningDetails(
++                                            packageInfo.signatures,
++                                            SigningDetails.SignatureSchemeVersion.SIGNING_BLOCK_V3,
++                                            PackageParser.toSigningKeys(packageInfo.signatures),
++                                            null
++                                    )
++                            );
++                        } catch (CertificateException e) {
++                            Slog.e(TAG, "Caught an exception when creating signing keys: ", e);
++                        }
++                    });
++                }
+ 
+                 return packageInfo;
+             } else if ((flags & MATCH_UNINSTALLED_PACKAGES) != 0 && state.isAvailable(flags)) {
+@@ -9012,7 +9015,13 @@ public class PackageManagerService extends IPackageManager.Stub
+         }
+ 
+         // Only MICROG_FAKE_SIGNATURE can be faked
+-        Signature fakeSignature = new Signature(fakeSignatureStr);
++        final Signature fakeSignature;
++        try {
++            fakeSignature = new Signature(fakeSignatureStr);
++        } catch (IllegalArgumentException e) {
++            Slog.w(TAG, "Ignoring invalid fake-signature metadata for " + p.getPackageName(), e);
++            return Optional.empty();
++        }
+         if (!fakeSignature.equals(MICROG_FAKE_SIGNATURE)) {
+             return Optional.empty();
+         }
+@@ -17173,7 +17182,7 @@ public class PackageManagerService extends IPackageManager.Stub
+ 
+     private List<ComponentName> matchVerifiers(PackageInfoLite pkgInfo,
+             List<ResolveInfo> receivers, final PackageVerificationState verificationState) {
+-        if (pkgInfo.verifiers.length == 0) {
++        if (pkgInfo.verifiers == null || pkgInfo.verifiers.length == 0) {
+             return null;
+         }
+ 
+@@ -18650,7 +18659,8 @@ public class PackageManagerService extends IPackageManager.Stub
+ 
+                 if (DEBUG_VERIFY) {
+                     Slog.d(TAG, "Found " + receivers.size() + " verifiers for intent "
+-                            + verification.toString() + " with " + pkgLite.verifiers.length
++                            + verification.toString() + " with "
++                            + (pkgLite.verifiers != null ? pkgLite.verifiers.length : 0)
+                             + " optional verifiers");
+                 }
+ 

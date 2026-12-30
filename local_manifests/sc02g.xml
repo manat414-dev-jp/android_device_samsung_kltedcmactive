@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+  <remote name="sc02g" fetch="https://github.com/manat414-dev-jp" revision="lineage-19.1" />
+  <remote name="linos" fetch="https://github.com/LineageOS" revision="lineage-19.1" />
+
+  <!-- Open-Source Hardware -->
+  <project name="android_hardware_samsung" path="hardware/samsung" remote="linos" clone-depth="1" />
+
+  <!-- Open-Source SC-02G Device Tree, MSM8974 Common & Kernel (NO proprietary vendor repos) -->
+  <project name="android_device_samsung_kltedcmactive" path="device/samsung/kltedcmactive" remote="sc02g" clone-depth="1" />
+  <project name="android_device_samsung_msm8974-common" path="device/samsung/msm8974-common" remote="sc02g" clone-depth="1" />
+  <project name="android_kernel_samsung_msm8974" path="kernel/samsung/msm8974" remote="sc02g" clone-depth="1" />
+</manifest>

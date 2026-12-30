@@ -1,0 +1,33 @@
+diff --git a/server/RouteController.cpp b/server/RouteController.cpp
+index 7b2a71a..43a5dcb 100644
+--- a/server/RouteController.cpp
++++ b/server/RouteController.cpp
+@@ -1138,6 +1138,18 @@ uint32_t getRouteTable(const nlmsghdr *nlh) {
+     return rtNetlinkFlush(RTM_GETRULE, RTM_DELRULE, "rules", shouldDelete);
+ }
+ 
++[[nodiscard]] static int flushStaleRoutes() {
++    NetlinkDumpFilter shouldDelete = [] (nlmsghdr *nlh) {
++        uint32_t table = getRouteTable(nlh);
++        // Only flush netd-owned tables; leave kernel-managed local/main/default tables intact.
++        return (table == ROUTE_TABLE_LOCAL_NETWORK ||
++                table == ROUTE_TABLE_LEGACY_NETWORK ||
++                table == ROUTE_TABLE_LEGACY_SYSTEM ||
++                table >= static_cast<uint32_t>(RouteController::ROUTE_TABLE_OFFSET_FROM_INDEX));
++    };
++    return rtNetlinkFlush(RTM_GETROUTE, RTM_DELROUTE, "routes", shouldDelete);
++}
++
+ int RouteController::flushRoutes(uint32_t table) {
+     NetlinkDumpFilter shouldDelete = [table] (nlmsghdr *nlh) {
+         return getRouteTable(nlh) == table;
+@@ -1170,6 +1182,9 @@ int RouteController::Init(unsigned localNetId) {
+     if (int ret = flushRules()) {
+         return ret;
+     }
++    if (int ret = flushStaleRoutes()) {
++        ALOGW("Failed to flush stale routes (%s)", strerror(-ret));
++    }
+     if (int ret = addLegacyRouteRules()) {
+         return ret;
+     }

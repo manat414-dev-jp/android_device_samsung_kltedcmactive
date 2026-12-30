@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Hardware keys present on the device: Home(1) + Back(2) + App switch(16) + Volume rocker(64) = 83 -->
+    <integer name="config_deviceHardwareKeys">83</integer>
+
+    <!-- Hardware keys present on the device with the ability to wake: Home(1) + Volume rocker(64) = 65 -->
+    <integer name="config_deviceHardwareWakeKeys">65</integer>
+
+    <!-- SC-02G has physical hardware navigation keys (no capacitive touchkey backlight) -->
+    <integer name="config_deviceSupportsButtonBrightnessControl">0</integer>
+    <bool name="config_deviceHasVariableButtonBrightness">false</bool>
+</resources>

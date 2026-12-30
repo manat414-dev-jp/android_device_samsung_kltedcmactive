@@ -1,0 +1,21 @@
+diff --git a/src/org/lineageos/lineageparts/health/ChargingControlSettings.java b/src/org/lineageos/lineageparts/health/ChargingControlSettings.java
+index 532c3e3..942b782 100644
+--- a/src/org/lineageos/lineageparts/health/ChargingControlSettings.java
++++ b/src/org/lineageos/lineageparts/health/ChargingControlSettings.java
+@@ -229,9 +229,13 @@ public class ChargingControlSettings extends SettingsPreferenceFragment implemen
+     }
+ 
+     public static final SummaryProvider SUMMARY_PROVIDER = (context, key) -> {
+-        HealthInterface healthInterface = HealthInterface.getInstance(context);
+-        if (healthInterface.getEnabled()) {
+-            return context.getString(R.string.enabled);
++        try {
++            HealthInterface healthInterface = HealthInterface.getInstance(context);
++            if (healthInterface.getEnabled()) {
++                return context.getString(R.string.enabled);
++            }
++        } catch (RuntimeException e) {
++            return context.getString(R.string.disabled);
+         }
+         return context.getString(R.string.disabled);
+     };
