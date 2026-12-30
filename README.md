@@ -19,7 +19,7 @@ NTT docomo **Samsung Galaxy S5 Active (`SC-02G` / `SM-G870D` / `kltedcmactive`)*
 ## Related Repositories (`lineage-19.1` branch)
 - **Device tree**: `https://github.com/manat414-dev-jp/android_device_samsung_kltedcmactive` (`lineage-19.1`)
 - **Common tree**: `https://github.com/manat414-dev-jp/android_device_samsung_msm8974-common` (`lineage-19.1`, forked from `Khalvat-M/device_samsung_msm8974-common` `12.1`)
-- **Kernel**: `https://github.com/manat414-dev-jp/android_kernel_samsung_msm8974` (`lineage-19.1`, based on `Khalvat-M/kernel_samsung_msm8974` `12.1`, defconfig: `lineage_kltedcmactive_defconfig`)
+- **Kernel**: `https://github.com/manat414-dev-jp/kernel_samsung_msm8974` (`lineage-19.1-sc02g`, forked from `Khalvat-M/kernel_samsung_msm8974` `12.1`, defconfig: `lineage_kltedcmactive_defconfig`)
 
 ---
 

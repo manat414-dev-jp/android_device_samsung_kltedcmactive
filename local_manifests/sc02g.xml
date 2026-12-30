@@ -9,5 +9,5 @@
   <!-- Open-Source SC-02G Device Tree, MSM8974 Common & Kernel (NO proprietary vendor repos) -->
   <project name="android_device_samsung_kltedcmactive" path="device/samsung/kltedcmactive" remote="sc02g" clone-depth="1" />
   <project name="android_device_samsung_msm8974-common" path="device/samsung/msm8974-common" remote="sc02g" clone-depth="1" />
-  <project name="android_kernel_samsung_msm8974" path="kernel/samsung/msm8974" remote="sc02g" clone-depth="1" />
+  <project name="kernel_samsung_msm8974" path="kernel/samsung/msm8974" remote="sc02g" revision="lineage-19.1-sc02g" clone-depth="1" />
 </manifest>
